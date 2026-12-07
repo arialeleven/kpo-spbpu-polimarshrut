@@ -5,10 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="87c853d6-5e03-448f-8b6d-e645049d595a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/service/SheduleService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/db/SheduleRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/db/ScheduleRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/models/SheduleModels.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/models/ScheduleModels.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/service/SheduleService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/service/ScheduleService.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
