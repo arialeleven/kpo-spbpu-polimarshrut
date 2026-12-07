@@ -5,10 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="87c853d6-5e03-448f-8b6d-e645049d595a" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/SheduleModels.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/api/ruz/RuzClient.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/db/SheduleRepository.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/service/SheduleService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -49,6 +49,12 @@
     "last_opened_file_path": "/Users/cherkasoov/Developers/Learning/Java/IdeaProjects/kpo-spbpu-polimarshrut"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut" />
+      <recent name="$PROJECT_DIR$/backend/src/main/java/com/polymarshrut/models" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
