@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ScheduleRepository {
+public class ScheduleRepository implements ScheduleStore {
 
     private final String dbUrl;
     private final String dbUser;
@@ -35,6 +35,7 @@ public class ScheduleRepository {
         return DriverManager.getConnection(dbUrl, dbUser, dbPassword);
     }
 
+    @Override
     public List<GroupInfo> findGroups(String query) throws SQLException {
         String sql = "SELECT id, name, faculty FROM study_group WHERE LOWER(name) LIKE LOWER(?) ORDER BY name LIMIT 20";
         try (Connection c = openConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -49,6 +50,7 @@ public class ScheduleRepository {
         }
     }
 
+    @Override
     public GroupInfo findGroupById(int groupId) throws SQLException {
         String sql = "SELECT id, name, faculty FROM study_group WHERE id = ?";
         try (Connection c = openConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -62,6 +64,19 @@ public class ScheduleRepository {
         }
     }
 
+    @Override
+    public List<GroupInfo> findAllGroups() throws SQLException {
+        String sql = "SELECT id, name, faculty FROM study_group ORDER BY id LIMIT 200";
+        try (Connection c = openConnection(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            List<GroupInfo> out = new ArrayList<>();
+            while (rs.next()) {
+                out.add(new GroupInfo(rs.getInt("id"), rs.getString("name"), rs.getString("faculty")));
+            }
+            return out;
+        }
+    }
+
+    @Override
     public void upsertGroups(List<GroupInfo> groups) throws SQLException {
         String sql = """
                 INSERT INTO study_group (id, name, faculty)
@@ -81,6 +96,7 @@ public class ScheduleRepository {
         }
     }
 
+    @Override
     public WeekSyncInfo findWeekSync(int groupId, LocalDate weekStart) throws SQLException {
         String sql = "SELECT fetched_at, status FROM week_sync WHERE group_id = ? AND week_start = ?";
         try (Connection c = openConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -95,6 +111,7 @@ public class ScheduleRepository {
         }
     }
 
+    @Override
     public void upsertWeekSync(int groupId, LocalDate weekStart, Instant fetchedAt, String status) throws SQLException {
         String sql = """
                 INSERT INTO week_sync (group_id, week_start, fetched_at, status)
@@ -112,6 +129,7 @@ public class ScheduleRepository {
         }
     }
 
+    @Override
     public List<LessonInfo> loadLessonsForDate(int groupId, LocalDate date) throws SQLException {
         String sql = """
                 SELECT day, time_start, time_end, subject, lesson_type, teacher, building_id, room
@@ -141,6 +159,7 @@ public class ScheduleRepository {
         }
     }
 
+    @Override
     public void replaceWeekLessons(int groupId, LocalDate weekStart, List<LessonInfo> lessons) throws SQLException {
         LocalDate weekEnd = weekStart.plusDays(6);
         String deleteSql = "DELETE FROM lesson WHERE group_id = ? AND day BETWEEN ? AND ?";
