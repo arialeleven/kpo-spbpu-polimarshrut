@@ -25,6 +25,7 @@ services:
       PORT: 8080
       RUZ_BASE_URL: https://ruz.spbstu.ru/api/v1/ruz
       CACHE_TTL_MINUTES: 180
+      SYNC_INTERVAL_MINUTES: 60
     depends_on:
       db:
         condition: service_healthy

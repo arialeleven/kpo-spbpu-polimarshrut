@@ -4,6 +4,7 @@ import com.polymarshrut.api.ScheduleApiHandler;
 import com.polymarshrut.db.ScheduleRepository;
 import com.polymarshrut.ruz.RuzClient;
 import com.polymarshrut.service.ScheduleService;
+import com.polymarshrut.sync.BackgroundSyncWorker;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
@@ -19,13 +20,18 @@ public class Main {
         String dbPassword = env("DB_PASSWORD", "app");
         String ruzBaseUrl = env("RUZ_BASE_URL", "https://ruz.spbstu.ru/api/v1/ruz");
         long cacheTtlMinutes = Long.parseLong(env("CACHE_TTL_MINUTES", "180"));
+        long syncIntervalMinutes = Long.parseLong(env("SYNC_INTERVAL_MINUTES", "60"));
 
         ScheduleRepository repository = new ScheduleRepository(dbUrl, dbUser, dbPassword);
         RuzClient ruzClient = new RuzClient(ruzBaseUrl);
         ScheduleService service = new ScheduleService(repository, ruzClient, cacheTtlMinutes);
-        ScheduleApiHandler handler = new ScheduleApiHandler(service);
+        BackgroundSyncWorker syncWorker = new BackgroundSyncWorker(service, syncIntervalMinutes);
+        syncWorker.start();
+
+        ScheduleApiHandler handler = new ScheduleApiHandler(service, syncWorker);
 
         HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", port), 0);
+        server.createContext("/api/health", handler::handleHealth);
         server.createContext("/api/groups/search", handler::handleSearch);
         server.createContext("/api/groups/", handler::handleGroupDay);
 
