@@ -5,6 +5,7 @@ import com.polymarshrut.model.ScheduleModels.DayScheduleResult;
 import com.polymarshrut.model.ScheduleModels.GroupInfo;
 import com.polymarshrut.model.ScheduleModels.UpstreamUnavailableException;
 import com.polymarshrut.service.ScheduleService;
+import com.polymarshrut.sync.BackgroundSyncWorker;
 import com.sun.net.httpserver.HttpExchange;
 
 import java.io.IOException;
@@ -22,19 +23,35 @@ import java.util.Map;
 public class ScheduleApiHandler {
 
     private final ScheduleService service;
+    private final BackgroundSyncWorker syncWorker;
 
     public ScheduleApiHandler(ScheduleService service) {
+        this(service, null);
+    }
+
+    public ScheduleApiHandler(ScheduleService service, BackgroundSyncWorker syncWorker) {
         this.service = service;
+        this.syncWorker = syncWorker;
+    }
+
+    public void handleHealth(HttpExchange ex) throws IOException {
+        if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
+            sendJson(ex, 405, "{"error":"method not allowed"}");
+            return;
+        }
+        String syncState = syncWorker != null ? ScheduleModels.escapeJson(syncWorker.getLastRunStatus()) : "disabled";
+        int updated = syncWorker != null ? syncWorker.getLastSyncedWeeks() : 0;
+        sendJson(ex, 200, "{"status":"ok","sync":"" + syncState + "","lastSyncedWeeks":" + updated + "}");
     }
 
     public void handleSearch(HttpExchange ex) throws IOException {
         if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
-            sendJson(ex, 405, "{\"error\":\"method not allowed\"}");
+            sendJson(ex, 405, "{"error":"method not allowed"}");
             return;
         }
         String query = parseQuery(ex.getRequestURI()).getOrDefault("q", "").trim();
-        if (query.isEmpty()) {
-            sendJson(ex, 400, "{\"error\":\"missing q parameter\"}");
+        if (query.isEmpty() || query.length() > 64) {
+            sendJson(ex, 400, "{"error":"invalid q parameter"}");
             return;
         }
 
@@ -42,21 +59,21 @@ public class ScheduleApiHandler {
             List<GroupInfo> groups = service.searchGroups(query);
             sendJson(ex, 200, ScheduleModels.toGroupsJson(groups));
         } catch (UpstreamUnavailableException e) {
-            sendJson(ex, 502, "{\"error\":\"ruz api unavailable\"}");
+            sendJson(ex, 502, "{"error":"ruz api unavailable"}");
         } catch (SQLException e) {
             e.printStackTrace();
-            sendJson(ex, 500, "{\"error\":\"database error\"}");
+            sendJson(ex, 500, "{"error":"database error"}");
         }
     }
 
     public void handleGroupDay(HttpExchange ex) throws IOException {
         if (!"GET".equalsIgnoreCase(ex.getRequestMethod())) {
-            sendJson(ex, 405, "{\"error\":\"method not allowed\"}");
+            sendJson(ex, 405, "{"error":"method not allowed"}");
             return;
         }
         String[] parts = ex.getRequestURI().getPath().split("/");
         if (parts.length != 5 || !"day".equals(parts[4])) {
-            sendJson(ex, 404, "{\"error\":\"not found\"}");
+            sendJson(ex, 404, "{"error":"not found"}");
             return;
         }
 
@@ -64,11 +81,11 @@ public class ScheduleApiHandler {
         try {
             groupId = Integer.parseInt(parts[3]);
         } catch (NumberFormatException e) {
-            sendJson(ex, 400, "{\"error\":\"invalid group id\"}");
+            sendJson(ex, 400, "{"error":"invalid group id"}");
             return;
         }
         if (groupId <= 0) {
-            sendJson(ex, 404, "{\"error\":\"group not found\"}");
+            sendJson(ex, 404, "{"error":"group not found"}");
             return;
         }
 
@@ -78,7 +95,7 @@ public class ScheduleApiHandler {
             try {
                 date = LocalDate.parse(dateStr);
             } catch (DateTimeParseException e) {
-                sendJson(ex, 400, "{\"error\":\"invalid date, expected YYYY-MM-DD\"}");
+                sendJson(ex, 400, "{"error":"invalid date, expected YYYY-MM-DD"}");
                 return;
             }
         }
@@ -86,15 +103,15 @@ public class ScheduleApiHandler {
         try {
             DayScheduleResult result = service.getDaySchedule(groupId, date);
             if (result == null) {
-                sendJson(ex, 404, "{\"error\":\"group not found\"}");
+                sendJson(ex, 404, "{"error":"group not found"}");
                 return;
             }
             sendJson(ex, 200, ScheduleModels.toDayJson(result));
         } catch (UpstreamUnavailableException e) {
-            sendJson(ex, 502, "{\"error\":\"ruz api unavailable and cache is empty\"}");
+            sendJson(ex, 502, "{"error":"ruz api unavailable and cache is empty"}");
         } catch (SQLException e) {
             e.printStackTrace();
-            sendJson(ex, 500, "{\"error\":\"database error\"}");
+            sendJson(ex, 500, "{"error":"database error"}");
         }
     }
 
