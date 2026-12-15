@@ -3,7 +3,7 @@
 window.PolyApi = (() => {
     const STORAGE_KEY = "polymarshrut.savedGroups.v1";
     const ACTIVE_KEY = "polymarshrut.activeGroup.v1";
-    const DEFAULT_GROUP = { id: 10001, name: "5130904/40104", faculty: "ИКНК" };
+    const DEFAULT_GROUP = { id: 45604, name: "5130904/40104", faculty: "ИКНК" };
 
     // Сопоставление buildingId из API ruz.spbstu.ru с id объектов в data.js (D.campus)
     const BUILDING_ID_MAP = {

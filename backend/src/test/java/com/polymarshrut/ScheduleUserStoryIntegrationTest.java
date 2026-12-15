@@ -103,8 +103,8 @@ class ScheduleUserStoryIntegrationTest {
         HttpResponse<String> dayRes = get("/api/groups/10001/day?date=2026-12-07");
         assertEquals(200, dayRes.statusCode());
         assertTrue(dayRes.body().contains("Конструирование ПО"));
-        assertTrue(dayRes.body().contains(""buildingId":16"));
-        assertTrue(dayRes.body().contains(""buildingId":1"));
+        assertTrue(dayRes.body().contains("\"buildingId\":16"));
+        assertTrue(dayRes.body().contains("\"buildingId\":1"));
 
         // 3. Внешний API ruz.spbstu.ru падает, но повторное открытие сайта отдаёт расписание из кэша
         upstreamOnline.set(false);
