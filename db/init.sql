@@ -28,5 +28,5 @@ CREATE TABLE IF NOT EXISTS week_sync (
 );
 
 INSERT INTO study_group (id, name, faculty)
-VALUES (10001, '5130904/40104', 'ИКНК')
+VALUES (45604, '5130904/40104', 'ИКНК')
 ON CONFLICT (id) DO NOTHING;

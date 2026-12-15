@@ -192,3 +192,84 @@ flowchart LR
  
 1. Несколько копий `app`; неделю для синхронизации берёт одна копия (`SELECT … FOR UPDATE SKIP LOCKED`).
 2. Реплика PostgreSQL для чтения.
+
+## Инструкция по сборке и запуску
+
+### Требования
+
+* Docker Engine 24+ и Docker Compose v2
+* Для запуска Maven вне контейнера: JDK 21 (LTS) и Maven 3.9+
+
+### Запуск через Docker Compose
+
+Из корня репозитория:
+
+```bash
+docker compose up --build -d
+```
+
+Проверяется статус контейнеров и здоровье API:
+
+```bash
+docker compose ps
+curl -s http://localhost/api/health
+```
+
+Интерфейс открывается по адресу `http://localhost`.
+
+Остановка:
+
+```bash
+docker compose down
+docker compose down -v
+```
+
+### Локальная сборка бэкенда
+
+```bash
+cd backend
+mvn clean package -DskipTests
+```
+
+JAR собирается в `backend/target/polymarshrut-backend-0.1.0-SNAPSHOT.jar`.
+
+---
+
+## Инструкция по тестированию
+
+Тесты написаны на JUnit 5 (`org.junit.jupiter:junit-jupiter:5.11.4`).
+
+### Модульные и интеграционные тесты
+
+Без внешних сервисов (используются `HttpServer`, `InMemoryScheduleStore` и заглушка `RuzClient`):
+
+```bash
+cd backend
+mvn test -Dtest=ScheduleServiceUnitTest,ScheduleUserStoryIntegrationTest
+```
+
+### Тестирование проксирования через NGINX
+
+При поднятом через `docker compose up --build -d` стеке:
+
+```bash
+cd backend
+BASE_URL=http://localhost mvn test -Dtest=NginxProxyTest
+```
+
+---
+
+## Общий отчёт по тестированию
+
+### Результаты проверок
+
+| Тест / проверка | Тип | Что проверялось | Результат |
+| --- | --- | --- | --- |
+| `ScheduleServiceUnitTest` (3 теста) | Модульный | Чтение из свежего кэша без вызова RUZ, fallback на устаревший кэш при сбое RUZ, ошибка при пустом кэше и недоступном RUZ | Пройдено (3/3) |
+| `ScheduleUserStoryIntegrationTest` | Интеграционный | Поиск группы (`/api/groups/search`), получение расписания дня с `buildingId`, чтение из кэша при падении RUZ, коды `502` и `400` | Пройдено (1/1) |
+| `NginxProxyTest` (4 теста) | Системный / E2E | Раздача `/` и `/data.js` через NGINX, проксирование `/api/groups/search` и `/api/groups/{id}/day` (не `404`) | Пройдено (4/4) |
+| Проверка в браузере + API RUZ | Ручная / E2E | Поиск групп `5130904/40104` и `5130904/40102`, загрузка расписания, сохранение в `localStorage`, отображение на 3D-карте | Пройдено |
+
+### Итог
+
+Все 8 автоматизированных тестов JUnit 5 и ручная проверка с реальным API `ruz.spbstu.ru` прошли успешно.
